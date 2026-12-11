@@ -74,9 +74,9 @@ export function interpret(lines: LayoutLine[], p: ImportProfile, sourceFile: str
     }
     row.artnr = normText(c.artnr ?? '');
     row.desc = normText(c.desc ?? '');
-    // Gedeeltelijk doorgestreept: geen aantal en wel "/" in de regel -> n.v.t.
+    // N.v.t.: artikelnummer en omschrijving zijn zelf "/". (Een "/" bij SAP zegt niets:
+    // SAP is het bestelsysteem, niet de inventaris.)
     const struck = isSlashWord(row.artnr || '/') && isSlashWord(row.desc || '/') && (!!row.artnr || !!row.desc);
-    const partialSlash = struck || (parseQty(c.qty) === null && l.text.split(' ').some(isSlashWord));
     if (isSlashWord(row.artnr)) row.artnr = '';
     if (isSlashWord(row.desc)) row.desc = '';
     row.serial = normText(c.serial ?? '').replace(/^\/$/, '');
@@ -95,16 +95,16 @@ export function interpret(lines: LayoutLine[], p: ImportProfile, sourceFile: str
     if (sap && !SAP_OK.test(sap) && sap !== '/') row.warnings.push(`SAP-kolom onverwacht: "${sap}"`);
 
     const q = parseQty(c.qty);
-    if (partialSlash) {
+    if (struck) {
       row.nvt = true; row.nvtReason = 'slash'; row.qty = 0;
-      if (row.artnr || row.desc) row.warnings.push('Gedeeltelijk doorgestreept (geen aantal): als n.v.t. gezien, controleer');
-      else if (parseQty(c.qty)) row.warnings.push(`Doorgestreept, maar aantal ${c.qty} ingevuld: als n.v.t. gezien, controleer`);
+      if (q) row.warnings.push(`Regel met "/" maar aantal ${c.qty} ingevuld: als n.v.t. gezien, controleer`);
       list.rows.push(row);
       continue;
     }
     if (q === null) {
-      row.qty = 0;
-      row.warnings.push(c.qty ? `Aantal niet leesbaar: "${c.qty}"` : 'Geen aantal');
+      // Leeg aantal bij een echte regel: het onderdeel hoort erbij, aantal 1.
+      row.qty = 1;
+      row.warnings.push(c.qty ? `Aantal niet leesbaar ("${c.qty}"): op 1 gezet, controleer` : 'Aantal leeg op de lijst: op 1 gezet, controleer');
     } else row.qty = q;
     if (q === 0) { row.nvt = true; row.nvtReason = 'qty0'; }
 
