@@ -1,0 +1,19 @@
+#!/bin/sh
+# Weigert commits met materiaaldata. Zie scripts/build-blocklist.ts.
+fail=0
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+bad=$(echo "$staged" | grep -Ei '(^|/)testdata/|\.(pdf|xlsx?|csv|jpe?g|png|heic)$' | grep -v '^public/icons/')
+if [ -n "$bad" ]; then echo "GEWEIGERD: data-/fotobestanden gestaged:"; echo "$bad"; fail=1; fi
+
+added=$(git diff --cached -U0 --diff-filter=ACMR | grep '^+' | grep -v '^+++')
+if echo "$added" | grep -Eq '\b2000[0-9]{7}\b'; then echo "GEWEIGERD: SAP-nummer(s) gevonden:"; echo "$added" | grep -Eo '\b2000[0-9]{7}\b' | sort -u; fail=1; fi
+
+bl="$(git rev-parse --git-dir)/sos-blocklist.txt"
+if [ -s "$bl" ]; then
+  hits=$(echo "$added" | grep -oFw -f "$bl" | sort -u)
+  if [ -n "$hits" ]; then echo "GEWEIGERD: nummers uit de tellijsten gevonden:"; echo "$hits"; fail=1; fi
+else
+  echo "LET OP: geen blokkeerlijst ($bl). Draai 'npm run blocklist' als er testdata/ is."
+fi
+[ $fail -eq 0 ] || { echo "Commit afgebroken."; exit 1; }
