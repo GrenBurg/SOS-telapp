@@ -95,14 +95,14 @@ export function applyNesting(list: SystemList, p: ImportProfile): void {
     if (par && par.kind === 'item') par.kind = 'kit';
   }
 
-  // Locaties: eigen deur, anders pocket, anders die van de ouder, anders het blok.
+  // Locaties: eigen deur, anders pocket, anders die van de ouder, anders "los in de container".
   const loc = (r: ListRow, depth = 0): string => {
     if (r.door) return r.door;
     if (/^pocket \d+/i.test(r.tag)) return `Documenten ${r.tag}`;
     if (r.kind === 'root') return r.block;
     const par = r.parentId ? byId.get(r.parentId) : undefined;
     if (par && depth < 20) return loc(par, depth + 1);
-    return `${r.block} (geen deur)`;
+    return 'Los in de container';
   };
   for (const r of list.rows) r.location = loc(r);
 }
