@@ -102,6 +102,8 @@ export function applyNesting(list: SystemList, p: ImportProfile): void {
     if (r.kind === 'root') return r.block;
     const par = r.parentId ? byId.get(r.parentId) : undefined;
     if (par && depth < 20) return loc(par, depth + 1);
+    // Los onderdeel mét serienummer maar zonder deur/label = het systeem of de container zelf.
+    if (r.serial && !r.tag && r.kind === 'item') return 'Container (buitenkant)';
     return 'Los in de container';
   };
   for (const r of list.rows) r.location = loc(r);
