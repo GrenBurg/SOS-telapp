@@ -93,3 +93,4 @@ details.group .rows td.blk, details.group .rows th.blk { display: none; }
 .corr-editor summary { cursor: pointer; }
 .corr-editor table { margin: 8px 0; }
 .w12 { width: 13em; }
+.top a.tab { text-decoration: none; padding: 6px 12px; font-size: 14px; }

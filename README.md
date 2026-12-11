@@ -25,6 +25,13 @@ npm run blocklist    # bouwt .git/sos-blocklist.txt voor de pre-commit-hook
 De pre-commit-hook weigert commits met data-/fotobestanden, SAP-nummers of nummers uit de
 lokale blokkeerlijst.
 
+## Koppeltest
+
+`webrtc-test.html` (link "Koppeltest" in de app) test de WebRTC-verbinding laptop ↔ telefoon
+zonder server: de laptop toont een offer-QR, de telefoon scant en toont een answer-QR, de laptop
+scant die met de webcam. De SDP is ingekort tot ±150 tekens (één QR). Optie: het hotspot-IP van
+Windows (192.168.137.1) toevoegen naast de mDNS-adressen (`xxx.local`).
+
 ## Status
 
 1. PDF-import + controlescherm ← nu

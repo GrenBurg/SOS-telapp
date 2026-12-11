@@ -52,6 +52,7 @@ export function App() {
           {tab('lists', `Lijsten (${stored.length})`)}
           {tab('import', drafts.length ? `Importeren (${drafts.length} te controleren)` : 'Importeren')}
           {view.name === 'review' && <button class="tab on">Controle #{view.list.systemNr}</button>}
+          <a class="tab" href="webrtc-test.html">Koppeltest</a>
         </nav>
       </header>
       {msg && <div class="toast" role="status">{msg}</div>}
